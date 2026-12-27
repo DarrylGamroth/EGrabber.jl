@@ -10,6 +10,9 @@ Julia bindings and a Julia-friendly API for Euresys eGrabber 26.06.1.23.
 On Linux, the package auto-detects the standard installation under
 `/opt/euresys/egrabber`. Set `EURESYS_EGRABBER_LIB64` to either the eGrabber
 library directory or the full `libegrabber.so` path for a custom installation.
+The Camera Link serial library is resolved on the first serial call and
+reused for the rest of the Julia process. Set the environment variable before
+that call. Importing the package does not require a serial library.
 
 ## Example
 
@@ -113,6 +116,8 @@ duty cycle.
 ## Testing
 
 The default suite contains deterministic unit tests and package-quality checks.
+On Linux with `cc`, a separate Julia process uses a temporary serial library
+to check runtime path selection, serial data and error handling.
 It does not load eGrabber or require an installed SDK or camera:
 
 ```bash
@@ -120,7 +125,8 @@ julia --project=. -e 'using Pkg; Pkg.test()'
 ```
 
 To validate the locally installed SDK and run discovery without requiring a
-camera:
+camera, use the integration suite. It checks that the runtime version matches
+the generated bindings exactly (26.06.1.23).
 
 ```bash
 EGRABBER_INTEGRATION_TESTS=true julia --project=. -e 'using Pkg; Pkg.test()'
