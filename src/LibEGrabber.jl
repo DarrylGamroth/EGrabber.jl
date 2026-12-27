@@ -2791,6 +2791,42 @@ function euBuffer_pushFEurEGBase(bufferBox, ref_grabber)
 end
 
 """
+    euBuffer_savePartToDiskFEurEGBaseu32ccp(bufferBox, ref_grabber, part, filepath)
+
+### Prototype
+```c
+;
+```
+"""
+function euBuffer_savePartToDiskFEurEGBaseu32ccp(bufferBox, ref_grabber, part, filepath)
+    @ccall libegrabber.euBuffer_savePartToDiskFEurEGBaseu32ccp(bufferBox::Eur_Buffer, ref_grabber::Eur_EGrabberBase, part::UInt32, filepath::Cstring)::Cint
+end
+
+"""
+    euBuffer_savePartToDiskFEurEGBaseu32ccpi64(bufferBox, ref_grabber, part, filepath, index)
+
+### Prototype
+```c
+;
+```
+"""
+function euBuffer_savePartToDiskFEurEGBaseu32ccpi64(bufferBox, ref_grabber, part, filepath, index)
+    @ccall libegrabber.euBuffer_savePartToDiskFEurEGBaseu32ccpi64(bufferBox::Eur_Buffer, ref_grabber::Eur_EGrabberBase, part::UInt32, filepath::Cstring, index::Int64)::Cint
+end
+
+"""
+    euBuffer_savePartToDiskFEurEGBaseu32ccpi64_ISTDP_p(bufferBox, ref_grabber, part, filepath, index, params)
+
+### Prototype
+```c
+;
+```
+"""
+function euBuffer_savePartToDiskFEurEGBaseu32ccpi64_ISTDP_p(bufferBox, ref_grabber, part, filepath, index, params)
+    @ccall libegrabber.euBuffer_savePartToDiskFEurEGBaseu32ccpi64_ISTDP_p(bufferBox::Eur_Buffer, ref_grabber::Eur_EGrabberBase, part::UInt32, filepath::Cstring, index::Int64, params::Ptr{ImageSaveToDiskParams})::Cint
+end
+
+"""
     euBuffer_saveToDiskFEurEGBaseccp(bufferBox, ref_grabber, filepath)
 
 ### Prototype
@@ -27487,6 +27523,30 @@ function euEGenTL_getTimestampUs(egentlBox, returnValue)
 end
 
 """
+    euEGenTL_getUpdateDeviceListTimeout(egentlBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_getUpdateDeviceListTimeout(egentlBox, returnValue)
+    @ccall libegrabber.euEGenTL_getUpdateDeviceListTimeout(egentlBox::Eur_EGenTL, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGenTL_getUpdateInterfaceListTimeout(egentlBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_getUpdateInterfaceListTimeout(egentlBox, returnValue)
+    @ccall libegrabber.euEGenTL_getUpdateInterfaceListTimeout(egentlBox::Eur_EGenTL, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
     euEGenTL_ifCloseFIH(egentlBox, ifh)
 
 ### Prototype
@@ -28552,6 +28612,30 @@ end
 """
 function euEGenTL_mementoWaveValueFucucu64(egentlBox, kind, id, value)
     @ccall libegrabber.euEGenTL_mementoWaveValueFucucu64(egentlBox::Eur_EGenTL, kind::Cuchar, id::Cuchar, value::UInt64)::Cint
+end
+
+"""
+    euEGenTL_setUpdateDeviceListTimeoutFu64(egentlBox, timeout)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_setUpdateDeviceListTimeoutFu64(egentlBox, timeout)
+    @ccall libegrabber.euEGenTL_setUpdateDeviceListTimeoutFu64(egentlBox::Eur_EGenTL, timeout::UInt64)::Cint
+end
+
+"""
+    euEGenTL_setUpdateInterfaceListTimeoutFu64(egentlBox, timeout)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_setUpdateInterfaceListTimeoutFu64(egentlBox, timeout)
+    @ccall libegrabber.euEGenTL_setUpdateInterfaceListTimeoutFu64(egentlBox::Eur_EGenTL, timeout::UInt64)::Cint
 end
 
 """
@@ -30090,7 +30174,7 @@ function euGrablink(returnValue)
     @ccall libegrabber.euGrablink(returnValue::Ptr{std_string})::Cint
 end
 
-# no prototype is found for this function at cEGrabber.generated.h:4875:1, please use with caution
+# no prototype is found for this function at cEGrabber.generated.h:4889:1, please use with caution
 """
     euInternal_lastCallbackError_setCallbackCriticalError()
 
@@ -30727,7 +30811,7 @@ function euaction_undeclare(returnValue)
     @ccall libegrabber.euaction_undeclare(returnValue::Ptr{Eur_action_GenApiActionBuilder})::Cint
 end
 
-# no prototype is found for this function at cEGrabber.generated.h:4928:1, please use with caution
+# no prototype is found for this function at cEGrabber.generated.h:4942:1, please use with caution
 """
     eucheckAllBoxedTypeCount()
 
@@ -32656,6 +32740,15 @@ const PeuBuffer_getUserPointer = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuBuffer_pushFEurEGBase ) ( Eur_Buffer bufferBox , Eur_EGrabberBase ref_grabber )
 const PeuBuffer_pushFEurEGBase = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuBuffer_savePartToDiskFEurEGBaseu32ccp ) ( Eur_Buffer bufferBox , Eur_EGrabberBase ref_grabber , uint32_t part , const char * filepath )
+const PeuBuffer_savePartToDiskFEurEGBaseu32ccp = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuBuffer_savePartToDiskFEurEGBaseu32ccpi64 ) ( Eur_Buffer bufferBox , Eur_EGrabberBase ref_grabber , uint32_t part , const char * filepath , int64_t index /* def=-1 */ )
+const PeuBuffer_savePartToDiskFEurEGBaseu32ccpi64 = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuBuffer_savePartToDiskFEurEGBaseu32ccpi64_ISTDP_p ) ( Eur_Buffer bufferBox , Eur_EGrabberBase ref_grabber , uint32_t part , const char * filepath , int64_t index /* def=-1 */ , const ImageSaveToDiskParams * params /* def=0 */ )
+const PeuBuffer_savePartToDiskFEurEGBaseu32ccpi64_ISTDP_p = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuBuffer_saveToDiskFEurEGBaseccp ) ( Eur_Buffer bufferBox , Eur_EGrabberBase ref_grabber , const char * filepath )
 const PeuBuffer_saveToDiskFEurEGBaseccp = Ptr{Cvoid}
@@ -38831,6 +38924,12 @@ const PeuEGenTL_getPartInfoFDHBHu32s = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuEGenTL_getTimestampUs ) ( Eur_EGenTL egentlBox , uint64_t * returnValue )
 const PeuEGenTL_getTimestampUs = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_getUpdateDeviceListTimeout ) ( Eur_EGenTL egentlBox , uint64_t * returnValue )
+const PeuEGenTL_getUpdateDeviceListTimeout = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_getUpdateInterfaceListTimeout ) ( Eur_EGenTL egentlBox , uint64_t * returnValue )
+const PeuEGenTL_getUpdateInterfaceListTimeout = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifCloseFIH ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh )
 const PeuEGenTL_ifCloseFIH = Ptr{Cvoid}
 
@@ -39097,6 +39196,12 @@ const PeuEGenTL_mementoWaveUpFucuc = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_mementoWaveValueFucucu64 ) ( Eur_EGenTL egentlBox , unsigned char kind , unsigned char id , uint64_t value )
 const PeuEGenTL_mementoWaveValueFucucu64 = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_setUpdateDeviceListTimeoutFu64 ) ( Eur_EGenTL egentlBox , uint64_t timeout )
+const PeuEGenTL_setUpdateDeviceListTimeoutFu64 = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_setUpdateInterfaceListTimeoutFu64 ) ( Eur_EGenTL egentlBox , uint64_t timeout )
+const PeuEGenTL_setUpdateInterfaceListTimeoutFu64 = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlCloseFTH ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh )
 const PeuEGenTL_tlCloseFTH = Ptr{Cvoid}

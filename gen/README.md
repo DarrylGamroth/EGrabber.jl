@@ -19,13 +19,13 @@ The script auto-detects the newest wheel under:
 You can also pin a wheel explicitly:
 
 ```bash
-python3 gen/gen-generated-files.py --wheel /path/to/egrabber-26.06.1.23-py2.py3-none-any.whl
+python3 gen/gen-generated-files.py --wheel /path/to/egrabber-26.12.0.15-py2.py3-none-any.whl
 ```
 
 Or via environment variable:
 
 ```bash
-EGRABBER_PY_WHL=/path/to/egrabber-26.06.1.23-py2.py3-none-any.whl python3 gen/gen-generated-files.py
+EGRABBER_PY_WHL=/path/to/egrabber-26.12.0.15-py2.py3-none-any.whl python3 gen/gen-generated-files.py
 ```
 
 ## Files Generated

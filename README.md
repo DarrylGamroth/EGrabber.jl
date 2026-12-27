@@ -1,11 +1,11 @@
 # EGrabber.jl
 
-Julia bindings and a Julia-friendly API for Euresys eGrabber 26.06.1.23.
+Julia bindings and a Julia-friendly API for Euresys eGrabber 26.12.0.15.
 
 ## Requirements
 
 - Julia 1.12 or later
-- eGrabber 26.06 installed locally
+- eGrabber 26.12 installed locally
 
 On Linux, the package auto-detects the standard installation under
 `/opt/euresys/egrabber`. Set `EURESYS_EGRABBER_LIB64` to either the eGrabber
@@ -126,7 +126,7 @@ julia --project=. -e 'using Pkg; Pkg.test()'
 
 To validate the locally installed SDK and run discovery without requiring a
 camera, use the integration suite. It checks that the runtime version matches
-the generated bindings exactly (26.06.1.23).
+the generated bindings exactly (26.12.0.15).
 
 ```bash
 EGRABBER_INTEGRATION_TESTS=true julia --project=. -e 'using Pkg; Pkg.test()'
