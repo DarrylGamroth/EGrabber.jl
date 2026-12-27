@@ -3,6 +3,9 @@ using EGrabber
 using Test
 
 include("unit.jl")
+if Sys.islinux() && Sys.which("cc") !== nothing
+    include("clserial.jl")
+end
 
 @testset "Package quality" begin
     Aqua.test_all(EGrabber)

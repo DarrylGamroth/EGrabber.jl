@@ -1,5 +1,5 @@
 @testset "Package metadata and generated API" begin
-    @test EGrabber.EGRABBER_VERSION == "26.06.1.23"
+    @test EGrabber.EGRABBER_VERSION == "26.12.0.15"
     @test EGrabber.GC_ERR_CUSTOM_IMAGE_SAVE_ERROR == -10201
     @test EGrabber.GC_ERR_CUSTOM_IMAGE_SAVE_TOO_LARGE_ERROR == -10202
     @test EGrabber.DEVICE_INFO_CUSTOM_IS_REMOTE_READY == 1149

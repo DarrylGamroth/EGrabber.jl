@@ -1,5 +1,7 @@
 module ClSerial
 
+using Libdl: LazyLibrary, LazyLibraryPath
+
 export SerialRef, ClSerialError
 export GetClsereglPath, GetErrorMessage, GetErrorText
 export SerialInit, SerialClose, SerialRead, SerialReadEx, SerialWrite
@@ -156,6 +158,11 @@ function GetClsereglPath()
     return _clseregl_libname
 end
 
+# Resolve the SDK location on the first serial call, after package precompilation.
+struct ClsereglPath end
+Base.string(::ClsereglPath) = GetClsereglPath()
+const _clseregl = LazyLibrary(LazyLibraryPath(ClsereglPath()))
+
 GetErrorMessage(error_code::Integer) = Base.get(_CLSERIAL_ERRORS, Int32(error_code), "Unknown error.")
 
 function _latin1_string(data::AbstractVector{UInt8})
@@ -201,7 +208,7 @@ end
 function GetErrorText(error_code::Integer)
     buffer_size = Ref{Cint}(0)
     status = _locked_ccall() do
-        ccall((:clGetErrorText, GetClsereglPath()), Cint,
+        ccall((:clGetErrorText, _clseregl), Cint,
             (Cint, Ptr{UInt8}, Ref{Cint}),
             Cint(error_code), C_NULL, buffer_size)
     end
@@ -212,9 +219,9 @@ function GetErrorText(error_code::Integer)
     n = max(Int(buffer_size[]), 1)
     data = Vector{UInt8}(undef, n)
     status = _locked_ccall() do
-        ccall((:clGetErrorText, GetClsereglPath()), Cint,
+        ccall((:clGetErrorText, _clseregl), Cint,
             (Cint, Ptr{UInt8}, Ref{Cint}),
-            Cint(error_code), pointer(data), buffer_size)
+            Cint(error_code), data, buffer_size)
     end
     _check_status(status, "clGetErrorText")
     return _latin1_string(_trim_nul(data, buffer_size[]))
@@ -224,7 +231,7 @@ end
 function SerialInit(serial_index::Integer)
     serial_ref = Ref{SerialRef}(C_NULL)
     status = _locked_ccall() do
-        ccall((:clSerialInit, GetClsereglPath()), Cint,
+        ccall((:clSerialInit, _clseregl), Cint,
             (Cint, Ref{SerialRef}),
             Cint(serial_index), serial_ref)
     end
@@ -235,7 +242,7 @@ end
 """Close the serial handle."""
 function SerialClose(serial_ref::SerialRef)
     status = _locked_ccall() do
-        ccall((:clSerialClose, GetClsereglPath()), Cint,
+        ccall((:clSerialClose, _clseregl), Cint,
             (SerialRef,), serial_ref)
     end
     _check_status(status, "clSerialClose")
@@ -248,11 +255,11 @@ function SerialRead(serial_ref::SerialRef, num_bytes::Integer, serial_timeout::I
     n >= 0 || throw(ArgumentError("num_bytes must be >= 0."))
     data = Vector{UInt8}(undef, n)
     data_size = Ref{Cint}(Cint(n))
-    ptr = n == 0 ? C_NULL : pointer(data)
+    buffer = n == 0 ? C_NULL : data
     status = _locked_ccall() do
-        ccall((:clSerialRead, GetClsereglPath()), Cint,
+        ccall((:clSerialRead, _clseregl), Cint,
             (SerialRef, Ptr{UInt8}, Ref{Cint}, Cint),
-            serial_ref, ptr, data_size, Cint(serial_timeout))
+            serial_ref, buffer, data_size, Cint(serial_timeout))
     end
     _check_status(status, "clSerialRead")
     return _latin1_string(_trim_nul(data, data_size[]))
@@ -264,11 +271,11 @@ function SerialReadEx(serial_ref::SerialRef, num_bytes::Integer, serial_timeout:
     n >= 0 || throw(ArgumentError("num_bytes must be >= 0."))
     data = Vector{UInt8}(undef, n)
     data_size = Ref{Cint}(Cint(n))
-    ptr = n == 0 ? C_NULL : pointer(data)
+    buffer = n == 0 ? C_NULL : data
     status = _locked_ccall() do
-        ccall((:clSerialReadEx, GetClsereglPath()), Cint,
+        ccall((:clSerialReadEx, _clseregl), Cint,
             (SerialRef, Ptr{UInt8}, Ref{Cint}, Cint),
-            serial_ref, ptr, data_size, Cint(serial_timeout))
+            serial_ref, buffer, data_size, Cint(serial_timeout))
     end
     _check_status(status, "clSerialReadEx"; allow_timeout=true)
     return _latin1_string(_trim_nul(data, data_size[]))
@@ -276,11 +283,11 @@ end
 
 function _serial_write(serial_ref::SerialRef, data::Vector{UInt8}, serial_timeout::Integer)
     data_size = Ref{Cint}(Cint(length(data)))
-    ptr = isempty(data) ? C_NULL : pointer(data)
+    buffer = isempty(data) ? C_NULL : data
     status = _locked_ccall() do
-        ccall((:clSerialWrite, GetClsereglPath()), Cint,
+        ccall((:clSerialWrite, _clseregl), Cint,
             (SerialRef, Ptr{UInt8}, Ref{Cint}, Cint),
-            serial_ref, ptr, data_size, Cint(serial_timeout))
+            serial_ref, buffer, data_size, Cint(serial_timeout))
     end
     _check_status(status, "clSerialWrite")
     return Int(data_size[])
@@ -299,7 +306,7 @@ end
 """Discard bytes currently buffered on the input side (deprecated in the underlying API)."""
 function FlushInputBuffer(serial_ref::SerialRef)
     status = _locked_ccall() do
-        ccall((:clFlushInputBuffer, GetClsereglPath()), Cint,
+        ccall((:clFlushInputBuffer, _clseregl), Cint,
             (SerialRef,), serial_ref)
     end
     _check_status(status, "clFlushInputBuffer")
@@ -309,7 +316,7 @@ end
 """Discard bytes currently buffered on the input side."""
 function FlushPort(serial_ref::SerialRef)
     status = _locked_ccall() do
-        ccall((:clFlushPort, GetClsereglPath()), Cint,
+        ccall((:clFlushPort, _clseregl), Cint,
             (SerialRef,), serial_ref)
     end
     _check_status(status, "clFlushPort")
@@ -321,7 +328,7 @@ function GetManufacturerInfo()
     buffer_size = Ref{Cint}(0)
     version = Ref{Cint}(0)
     status = _locked_ccall() do
-        ccall((:clGetManufacturerInfo, GetClsereglPath()), Cint,
+        ccall((:clGetManufacturerInfo, _clseregl), Cint,
             (Ptr{UInt8}, Ref{Cint}, Ref{Cint}),
             C_NULL, buffer_size, version)
     end
@@ -332,9 +339,9 @@ function GetManufacturerInfo()
     n = max(Int(buffer_size[]), 1)
     data = Vector{UInt8}(undef, n)
     status = _locked_ccall() do
-        ccall((:clGetManufacturerInfo, GetClsereglPath()), Cint,
+        ccall((:clGetManufacturerInfo, _clseregl), Cint,
             (Ptr{UInt8}, Ref{Cint}, Ref{Cint}),
-            pointer(data), buffer_size, version)
+            data, buffer_size, version)
     end
     _check_status(status, "clGetManufacturerInfo")
     return (_latin1_string(_trim_nul(data, buffer_size[])), Int(version[]))
@@ -344,7 +351,7 @@ end
 function GetNumBytesAvail(serial_ref::SerialRef)
     out = Ref{Cint}(0)
     status = _locked_ccall() do
-        ccall((:clGetNumBytesAvail, GetClsereglPath()), Cint,
+        ccall((:clGetNumBytesAvail, _clseregl), Cint,
             (SerialRef, Ref{Cint}),
             serial_ref, out)
     end
@@ -356,7 +363,7 @@ end
 function GetNumSerialPorts()
     out = Ref{Cint}(0)
     status = _locked_ccall() do
-        ccall((:clGetNumSerialPorts, GetClsereglPath()), Cint,
+        ccall((:clGetNumSerialPorts, _clseregl), Cint,
             (Ref{Cint},),
             out)
     end
@@ -368,7 +375,7 @@ end
 function GetSerialPortIdentifier(serial_index::Integer)
     buffer_size = Ref{Cint}(0)
     status = _locked_ccall() do
-        ccall((:clGetSerialPortIdentifier, GetClsereglPath()), Cint,
+        ccall((:clGetSerialPortIdentifier, _clseregl), Cint,
             (Cint, Ptr{UInt8}, Ref{Cint}),
             Cint(serial_index), C_NULL, buffer_size)
     end
@@ -379,9 +386,9 @@ function GetSerialPortIdentifier(serial_index::Integer)
     n = max(Int(buffer_size[]), 1)
     data = Vector{UInt8}(undef, n)
     status = _locked_ccall() do
-        ccall((:clGetSerialPortIdentifier, GetClsereglPath()), Cint,
+        ccall((:clGetSerialPortIdentifier, _clseregl), Cint,
             (Cint, Ptr{UInt8}, Ref{Cint}),
-            Cint(serial_index), pointer(data), buffer_size)
+            Cint(serial_index), data, buffer_size)
     end
     _check_status(status, "clGetSerialPortIdentifier")
     return _latin1_string(_trim_nul(data, buffer_size[]))
@@ -391,7 +398,7 @@ end
 function GetSupportedBaudRates(serial_ref::SerialRef)
     out = Ref{Cint}(0)
     status = _locked_ccall() do
-        ccall((:clGetSupportedBaudRates, GetClsereglPath()), Cint,
+        ccall((:clGetSupportedBaudRates, _clseregl), Cint,
             (SerialRef, Ref{Cint}),
             serial_ref, out)
     end
@@ -402,7 +409,7 @@ end
 """Set baud rate (use one of the `CL_BAUDRATE_*` constants)."""
 function SetBaudRate(serial_ref::SerialRef, baud_rate::Integer)
     status = _locked_ccall() do
-        ccall((:clSetBaudRate, GetClsereglPath()), Cint,
+        ccall((:clSetBaudRate, _clseregl), Cint,
             (SerialRef, Cint),
             serial_ref, Cint(baud_rate))
     end
